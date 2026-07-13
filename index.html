@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Filmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14120f;
+    --bg-raise: #1c1812;
+    --card: #1f1b15;
+    --card-border: #33291d;
+    --gold: #c9a227;
+    --gold-dim: #8a7020;
+    --red: #a6333d;
+    --cream: #f1ede4;
+    --muted: #9a9184;
+    --muted-dim: #6b6355;
+    --radius: 4px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Source Serif 4', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* film-strip perforation motif */
+  .perf-row{
+    display:flex;
+    gap: 14px;
+    padding: 8px 20px;
+    background: #0c0a08;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .perf-row span{
+    flex: 0 0 auto;
+    width: 10px;
+    height: 14px;
+    background: var(--bg);
+    border-radius: 2px;
+    opacity: .8;
+  }
+
+  header{
+    background: linear-gradient(180deg, #1a1611 0%, #14120f 100%);
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 22px;
+  }
+
+  .header-inner{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 24px 0;
+    text-align: center;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--gold);
+    margin: 0 0 10px;
+  }
+
+  h1{
+    font-family: 'Bebas Neue', 'Source Serif 4', sans-serif;
+    font-size: clamp(42px, 8vw, 76px);
+    letter-spacing: .06em;
+    margin: 0;
+    color: var(--cream);
+    text-shadow: 0 0 30px rgba(201,162,39,0.18);
+  }
+
+  h1 em{
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 15px;
+    margin: 10px auto 0;
+    max-width: 520px;
+    line-height: 1.5;
+  }
+
+  /* toolbar */
+  .toolbar{
+    max-width: 1180px;
+    margin: -26px auto 0;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .toolbar-panel{
+    background: var(--bg-raise);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+
+  .field{
+    display:flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted-dim);
+  }
+
+  input[type="number"], select{
+    font-family: 'IBM Plex Mono', monospace;
+    background: #0f0d0a;
+    border: 1px solid var(--card-border);
+    color: var(--cream);
+    padding: 10px 12px;
+    border-radius: 3px;
+    font-size: 14px;
+    min-width: 160px;
+    outline: none;
+  }
+  input[type="number"]:focus, select:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,162,39,0.15);
+  }
+  input[type="number"]::-webkit-inner-spin-button{ opacity: .5; }
+
+  button{
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-size: 12px;
+    border-radius: 3px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .12s ease, background .15s ease;
+  }
+  button:active{ transform: scale(.97); }
+
+  .btn-primary{
+    background: var(--gold);
+    color: #14120f;
+    font-weight: 600;
+  }
+  .btn-primary:hover{ background: #dcb232; }
+
+  .btn-ghost{
+    background: transparent;
+    color: var(--muted);
+    border-color: var(--card-border);
+  }
+  .btn-ghost:hover{ color: var(--cream); border-color: var(--muted-dim); }
+
+  .field-grow{ flex: 1 1 auto; min-width: 200px; }
+
+  .status-line{
+    max-width: 1180px;
+    margin: 16px auto 0;
+    padding: 0 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted-dim);
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+  }
+  .status-line .count em{
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  main{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 24px 80px;
+  }
+
+  #grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 22px;
+  }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .card:hover{
+    border-color: var(--gold-dim);
+    transform: translateY(-3px);
+  }
+
+  .poster-wrap{
+    position: relative;
+    aspect-ratio: 2/3;
+    background: #0c0a08;
+    overflow: hidden;
+  }
+  .poster-wrap img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .badge{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #0c0a08;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'IBM Plex Mono', monospace;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+  .badge .num{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .badge .lbl{
+    font-size: 6px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    margin-top: 2px;
+  }
+
+  .card-body{
+    padding: 16px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .card-title{
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: .02em;
+    line-height: 1.1;
+    color: var(--cream);
+  }
+
+  .meta-row{
+    display:flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  .year-tag{ color: var(--muted); }
+  .genre-tag{
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    border-radius: 20px;
+    padding: 1px 9px;
+  }
+
+  .meta-line{
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .meta-line b{ color: var(--cream); font-weight: 600; }
+
+  .plot{
+    font-size: 13px;
+    color: #c8c1b3;
+    line-height: 1.55;
+    margin-top: 4px;
+    flex: 1;
+  }
+
+  /* empty / loading states */
+  .state-box{
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .state-box .big{
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    color: var(--cream);
+    letter-spacing: .04em;
+    display:block;
+    margin-bottom: 10px;
+  }
+
+  .spinner{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 3px solid var(--card-border);
+    border-top-color: var(--gold);
+    margin: 0 auto 16px;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to { transform: rotate(360deg); } }
+
+  footer{
+    text-align: center;
+    padding: 22px;
+    color: var(--muted-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .spinner{ animation: none !important; transition: none !important; }
+  }
+
+  input:focus-visible, select:focus-visible, button:focus-visible{
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="perf-row" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<header>
+  <div class="header-inner">
+    <p class="eyebrow">Sessão contínua · 250 títulos</p>
+    <h1>CATÁLOGO DE <em>FILMES</em></h1>
+    <p class="subtitle">Pesquisa por ano exato e filtro por género, com carga assíncrona a partir de um ficheiro JSON local.</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-panel">
+    <div class="field">
+      <label for="yearInput">Ano de estreia</label>
+      <input type="number" id="yearInput" placeholder="ex: 1994" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="genreSelect">Género</label>
+      <select id="genreSelect">
+        <option value="">Todos os géneros</option>
+      </select>
+    </div>
+    <div class="field field-grow" style="min-width:0;"></div>
+    <button class="btn-primary" id="searchBtn">Procurar</button>
+    <button class="btn-ghost" id="clearBtn">Limpar filtros</button>
+  </div>
+</div>
+
+<div class="status-line">
+  <span class="count" id="countLine">A carregar catálogo…</span>
+  <span id="dateLine"></span>
+</div>
+
+<main>
+  <div id="grid">
+    <div class="state-box" id="initialState">
+      <div class="spinner"></div>
+      A carregar os filmes…
+    </div>
+  </div>
+</main>
+
+<footer>Dados servidos localmente a partir de movies-250.json · Exercício de desenvolvimento web</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  let allMovies = [];
+  const grid = document.getElementById('grid');
+  const countLine = document.getElementById('countLine');
+  const dateLine = document.getElementById('dateLine');
+  const yearInput = document.getElementById('yearInput');
+  const genreSelect = document.getElementById('genreSelect');
+  const searchBtn = document.getElementById('searchBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // ---------- Carga assíncrona do JSON ----------
+  async function loadMovies(){
+    try{
+      const response = await fetch('movies-250.json');
+      if(!response.ok){
+        throw new Error('HTTP ' + response.status);
+      }
+      const data = await response.json();
+      allMovies = Array.isArray(data.movies) ? data.movies : [];
+
+      if(data.date){
+        dateLine.textContent = 'Catálogo atualizado em ' + data.date;
+      }
+
+      populateGenres(allMovies);
+      renderMovies(allMovies);
+    }catch(err){
+      console.error('Falha ao carregar o catálogo:', err);
+      grid.innerHTML = '<div class="state-box"><span class="big">Não foi possível carregar o catálogo</span>Verifique se o ficheiro movies-250.json está acessível e tente novamente.</div>';
+      countLine.textContent = 'Erro ao carregar dados';
+    }
+  }
+
+  // ---------- Preencher o dropdown de géneros dinamicamente ----------
+  function populateGenres(movies){
+    const genreSet = new Set();
+    movies.forEach(function(m){
+      (m.Genre || '').split(',').forEach(function(g){
+        const clean = g.trim();
+        if(clean) genreSet.add(clean);
+      });
+    });
+
+    const sorted = Array.from(genreSet).sort(function(a,b){ return a.localeCompare(b); });
+    sorted.forEach(function(g){
+      const opt = document.createElement('option');
+      opt.value = g;
+      opt.textContent = g;
+      genreSelect.appendChild(opt);
+    });
+  }
+
+  // ---------- Filtros ----------
+  function getFilteredMovies(){
+    const year = yearInput.value.trim();
+    const genre = genreSelect.value;
+
+    return allMovies.filter(function(m){
+      const matchesYear = year === '' || String(m.Year).trim() === year;
+      const matchesGenre = genre === '' || (m.Genre || '').split(',').map(function(g){ return g.trim(); }).includes(genre);
+      return matchesYear && matchesGenre;
+    });
+  }
+
+  function applyFilters(){
+    const results = getFilteredMovies();
+    renderMovies(results);
+  }
+
+  // ---------- Renderização ----------
+  function renderMovies(movies){
+    countLine.textContent = movies.length + ' de ' + allMovies.length + ' filmes encontrados';
+
+    if(movies.length === 0){
+      grid.innerHTML = '<div class="state-box"><span class="big">Sem resultados</span>Ajuste o ano ou o género e tente novamente.</div>';
+      return;
+    }
+
+    grid.innerHTML = movies.map(buildCard).join('');
+  }
+
+  function buildCard(movie){
+    const title = escapeHtml(movie.Title || 'Sem título');
+    const year = escapeHtml(movie.Year || 'N/A');
+    const genres = (movie.Genre || 'N/A').split(',').map(function(g){ return g.trim(); });
+    const director = escapeHtml(movie.Director || 'N/A');
+    const actors = escapeHtml(movie.Actors || 'N/A');
+    const plot = escapeHtml(movie.Plot || 'Sinopse não disponível.');
+    const rating = movie.imdbRating && movie.imdbRating !== 'N/A' ? movie.imdbRating : '—';
+    const poster = (movie.Poster && movie.Poster !== 'N/A') ? movie.Poster : '';
+
+    const genreTags = genres.map(function(g){
+      return '<span class="genre-tag">' + escapeHtml(g) + '</span>';
+    }).join('');
+
+    const posterHtml = poster
+      ? '<img src="' + poster + '" alt="Poster de ' + title + '" loading="lazy" onerror="this.parentElement.innerHTML=\'<div style=\\\'display:flex;align-items:center;justify-content:center;height:100%;color:#6b6355;font-family:IBM Plex Mono,monospace;font-size:12px;text-align:center;padding:10px;\\\'>Sem imagem disponível</div>\'">'
+      : '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#6b6355;font-family:IBM Plex Mono,monospace;font-size:12px;">Sem imagem disponível</div>';
+
+    return (
+      '<article class="card">' +
+        '<div class="poster-wrap">' +
+          posterHtml +
+          '<div class="badge"><span class="num">' + escapeHtml(rating) + '</span><span class="lbl">IMDb</span></div>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div class="card-title">' + title + '</div>' +
+          '<div class="meta-row"><span class="year-tag">' + year + '</span>' + genreTags + '</div>' +
+          '<div class="meta-line"><b>Realização:</b> ' + director + '</div>' +
+          '<div class="meta-line"><b>Elenco:</b> ' + actors + '</div>' +
+          '<div class="plot">' + plot + '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // ---------- Eventos ----------
+  searchBtn.addEventListener('click', applyFilters);
+  genreSelect.addEventListener('change', applyFilters);
+  yearInput.addEventListener('keyup', function(e){
+    if(e.key === 'Enter') applyFilters();
+  });
+  clearBtn.addEventListener('click', function(){
+    yearInput.value = '';
+    genreSelect.value = '';
+    renderMovies(allMovies);
+  });
+
+  // ---------- Início ----------
+  loadMovies();
+})();
+</script>
+
+</body>
+</html>
