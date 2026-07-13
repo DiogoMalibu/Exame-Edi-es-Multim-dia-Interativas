@@ -22,4 +22,4 @@ Cada filme aparece num cartão com título, ano, género, realizador, atores, si
 
 Como a página usa `fetch` para ler o ficheiro JSON, não funciona ao abrir o `index.html` diretamente com duplo-clique — é preciso que seja servida por um servidor (por isso está publicada online com o GitHub Pages).
 
-🔗 **Ver a página online:** [colocar aqui o link do GitHub Pages]
+🔗 **Ver a página online: https://diogomalibu.github.io/Exame-Edi-es-Multim-dia-Interativas
